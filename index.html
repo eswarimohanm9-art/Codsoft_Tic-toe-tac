@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe AI</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+h1{
+    color:#2563eb;
+    margin-bottom:15px;
+}
+
+#status{
+    font-size:20px;
+    margin-bottom:20px;
+    font-weight:bold;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:10px;
+}
+
+.cell{
+    width:100px;
+    height:100px;
+    border:none;
+    border-radius:10px;
+    background:#e2e8f0;
+    font-size:40px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.cell:hover{
+    background:#cbd5e1;
+}
+
+.restart{
+    margin-top:20px;
+    padding:12px 25px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.restart:hover{
+    background:#1d4ed8;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>Tic Tac Toe AI</h1>
+
+    <div id="status">Your Turn (X)</div>
+
+    <div class="board">
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+    </div>
+
+    <button class="restart" onclick="restartGame()">
+        Restart Game
+    </button>
+</div>
+
+<script>
+
+const cells=document.querySelectorAll(".cell");
+const statusText=document.getElementById("status");
+
+let board=["","","","","","","","",""];
+let gameOver=false;
+
+const human="X";
+const ai="O";
+
+cells.forEach((cell,index)=>{
+
+cell.addEventListener("click",()=>{
+
+if(board[index]!=="" || gameOver) return;
+
+board[index]=human;
+cell.textContent=human;
+
+if(checkWinner(board,human)){
+statusText.textContent="🎉 You Win!";
+gameOver=true;
+return;
+}
+
+if(isDraw()){
+statusText.textContent="🤝 Draw!";
+gameOver=true;
+return;
+}
+
+setTimeout(aiMove,300);
+
+});
+
+});
+
+function aiMove(){
+
+let bestScore=-Infinity;
+let move;
+
+for(let i=0;i<9;i++){
+
+if(board[i]===""){
+
+board[i]=ai;
+
+let score=minimax(board,false);
+
+board[i]="";
+
+if(score>bestScore){
+bestScore=score;
+move=i;
+}
+
+}
+
+}
+
+board[move]=ai;
+cells[move].textContent=ai;
+
+if(checkWinner(board,ai)){
+statusText.textContent="🤖 AI Wins!";
+gameOver=true;
+return;
+}
+
+if(isDraw()){
+statusText.textContent="🤝 Draw!";
+gameOver=true;
+return;
+}
+
+statusText.textContent="Your Turn (X)";
+}
+
+function minimax(board,isMax){
+
+if(checkWinner(board,ai)) return 1;
+if(checkWinner(board,human)) return -1;
+if(board.every(cell=>cell!=="")) return 0;
+
+if(isMax){
+
+let best=-Infinity;
+
+for(let i=0;i<9;i++){
+
+if(board[i]===""){
+
+board[i]=ai;
+
+best=Math.max(
+best,
+minimax(board,false)
+);
+
+board[i]="";
+
+}
+
+}
+
+return best;
+
+}else{
+
+let best=Infinity;
+
+for(let i=0;i<9;i++){
+
+if(board[i]===""){
+
+board[i]=human;
+
+best=Math.min(
+best,
+minimax(board,true)
+);
+
+board[i]="";
+
+}
+
+}
+
+return best;
+
+}
+
+}
+
+function checkWinner(board,player){
+
+const winPatterns=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+return winPatterns.some(pattern=>
+pattern.every(index=>board[index]===player)
+);
+
+}
+
+function isDraw(){
+return board.every(cell=>cell!=="");
+}
+
+function restartGame(){
+
+board=["","","","","","","","",""];
+
+gameOver=false;
+
+cells.forEach(cell=>{
+cell.textContent="";
+});
+
+statusText.textContent="Your Turn (X)";
+
+}
+
+</script>
+
+</body>
+</html>
